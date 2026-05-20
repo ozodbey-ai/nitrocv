@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenithCV — Premium Rezyume Yaratish Platformasi</title>
+    
+    <!-- Google Fonts for elite typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2pdf.js for top-tier canvas PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    borderRadius: {
+                        'oneui-sm': '14px',
+                        'oneui': '24px',
+                        'oneui-lg': '36px',
+                    },
+                    colors: {
+                        oneui: {
+                            lightBg: '#f5f7fb',
+                            darkBg: '#080c14',
+                            accent: '#1e5cf6',
+                            accentHover: '#0d46d3',
+                            cardLight: '#ffffff',
+                            cardDark: '#111827',
+                            borderLight: '#e2e8f0',
+                            borderDark: '#1f293d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            background-color: #f5f7fb;
+            transition: background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1), color 0.4s ease;
+        }
+        
+        .dark body {
+            background-color: #080c14;
+        }
+
+        /* Ambient physics-based fluid orbs responsive to mouse interaction */
+        .glow-orb {
+            filter: blur(140px);
+            opacity: 0.45;
+            pointer-events: none;
+            position: absolute;
+            transition: transform 1.8s cubic-bezier(0.075, 0.82, 0.165, 1);
+            will-change: transform;
+        }
+
+        .oneui-transition {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .oneui-clickable:active {
+            transform: scale(0.96);
+        }
+
+        /* Customizable Web Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 99px;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border: 2px solid transparent;
+            background-clip: padding-box;
+        }
+
+        /* Glassmorphism utility */
+        .glassmorphic {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+        }
+        .dark .glassmorphic {
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+        }
+
+        /* Print quality A4 alignment rules */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #cv-preview-card {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                transform: scale(1) !important;
+            }
+        }
+
+        /* Accordion custom transitions */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+            opacity: 0;
+        }
+        .accordion-active .accordion-content {
+            max-height: 1500px;
+            opacity: 1;
+        }
+
+        /* CV Sheet simulation */
+        .cv-paper {
+            width: 210mm;
+            min-height: 297mm;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 1024px) {
+            .cv-preview-scale-wrapper {
+                transform: scale(0.85);
+                transform-origin: top center;
+            }
+        }
+        @media (max-width: 768px) {
+            .cv-preview-scale-wrapper {
+                transform: scale(0.65);
+                transform-origin: top center;
+            }
+        }
+        @media (max-width: 480px) {
+            .cv-preview-scale-wrapper {
+                transform: scale(0.45);
+                transform-origin: top center;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen">
+
+    <!-- Ambient Fluid Orbs -->
+    <div class="fixed inset-0 overflow-hidden z-0 pointer-events-none">
+        <div id="orb-blue" class="glow-orb w-[600px] h-[600px] bg-gradient-to-tr from-blue-600/30 to-indigo-500/30 rounded-full top-[-150px] left-[-150px]"></div>
+        <div id="orb-purple" class="glow-orb w-[500px] h-[500px] bg-gradient-to-tr from-purple-500/25 to-pink-500/25 rounded-full bottom-[-100px] right-[-100px]"></div>
+        <div id="orb-violet" class="glow-orb w-[400px] h-[400px] bg-indigo-400/20 rounded-full top-1/2 left-1/3 -translate-y-1/2"></div>
+    </div>
+
+    <!-- Modern Sticky Navigation Bar -->
+    <nav class="no-print fixed top-5 left-1/2 -translate-x-1/2 z-50 w-[94%] max-w-7xl">
+        <div class="glassmorphic border border-white/40 dark:border-slate-800/40 px-6 py-4 rounded-oneui shadow-xl flex items-center justify-between transition-all duration-300">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchPage('landing')">
+                <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 via-indigo-600 to-violet-600 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-feather-pointed text-lg"></i>
+                </div>
+                <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 dark:from-blue-400 dark:via-indigo-300 dark:to-purple-400">ZenithCV</span>
+            </div>
+
+            <!-- Central Navigation Links -->
+            <div class="hidden md:flex items-center gap-1.5 bg-slate-100/70 dark:bg-slate-800/60 p-1.5 rounded-2xl">
+                <button id="nav-landing-btn" onclick="switchPage('landing')" class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-sm">Asosiy</button>
+                <button id="nav-builder-btn" onclick="switchPage('builder')" class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 hover:bg-white dark:hover:bg-slate-700/50 hover:shadow-sm">CV Yaratish</button>
+                <a href="#features" class="px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 hover:bg-white dark:hover:bg-slate-700/50 hover:shadow-sm">Imkoniyatlar</a>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-3">
+                <!-- Theme toggle button -->
+                <button onclick="toggleTheme()" class="w-11 h-11 bg-slate-100/80 dark:bg-slate-800/80 rounded-2xl flex items-center justify-center hover:bg-slate-200/80 dark:hover:bg-slate-700 transition-all duration-300" aria-label="Mavzuni o'zgartirish">
+                    <i id="theme-icon" class="fa-solid fa-moon text-lg text-slate-600 dark:text-amber-400"></i>
+                </button>
+                
+                <!-- CTA -->
+                <button onclick="switchPage('builder')" class="oneui-transition oneui-clickable px-6 py-3 bg-oneui-accent hover:bg-oneui-accentHover text-white text-xs font-bold rounded-2xl shadow-xl shadow-blue-500/20 flex items-center gap-2">
+                    <span>CV Tayyorlash</span>
+                    <i class="fa-solid fa-magic text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- SECTION 1: LANDING PAGE -->
+    <div id="page-landing" class="relative z-10 pt-32 pb-20 px-4 max-w-7xl mx-auto min-h-screen flex flex-col justify-center">
+        <!-- Hero Intro Section -->
+        <div class="text-center max-w-4xl mx-auto mt-12 md:mt-20">
+            <!-- Dynamic Micro Badge -->
+            <div class="inline-flex items-center gap-2 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 dark:from-blue-400/10 dark:to-indigo-400/10 border border-blue-500/20 px-4 py-2 rounded-full mb-6">
+                <span class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-ping"></span>
+                <span class="text-[11px] font-extrabold tracking-wider uppercase text-blue-700 dark:text-blue-300">Mutlaqo Bepul Platforma</span>
+            </div>
+
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-tight md:leading-none text-slate-900 dark:text-white">
+                Premium Rezyumelarni <br>
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 dark:from-blue-400 dark:via-indigo-300 dark:to-purple-500">
+                    Soliq va To'lovlarsiz
+                </span> Yarating
+            </h1>
+            
+            <p class="mt-6 text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto font-medium">
+                Reklamalardan xoli, ro'yxatdan o'tish talab qilinmaydigan zamonaviy va super interaktiv CV generatori. Kerakli ma'lumotlarni kiriting va PDF formatda yuklab oling!
+            </p>
+
+            <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <button onclick="switchPage('builder')" class="oneui-transition oneui-clickable w-full sm:w-auto px-8 py-4 bg-oneui-accent hover:bg-oneui-accentHover text-white font-bold rounded-oneui shadow-2xl shadow-blue-500/30 flex items-center justify-center gap-3 text-sm">
+                    <span>Hozir Boshlash</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                <a href="#features" class="oneui-transition w-full sm:w-auto px-8 py-4 bg-white dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold rounded-oneui border border-slate-200 dark:border-slate-800 flex items-center justify-center gap-3 text-sm">
+                    <span>Imkoniyatlarni ko'rish</span>
+                    <i class="fa-solid fa-circle-info"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Interactive Mockup Showcasing the UI Power -->
+        <div class="mt-20 relative mx-auto max-w-5xl rounded-oneui-lg overflow-hidden border border-white/30 dark:border-slate-800/50 shadow-2xl shadow-blue-500/5 glassmorphic p-4 md:p-8">
+            <div class="flex items-center gap-2 mb-6">
+                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                <span class="text-xs text-slate-400 ml-2 font-mono">zenithcv_engine_v1.0.js</span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-5 text-left space-y-4">
+                    <h3 class="text-2xl font-bold">Bir lahzada mukammallik</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Sichqonchaning harakatiga qarab sozlangan fon yoritgichi platformamizning go'zalligini anglatadi. Ma'lumotlarni kiriting, ranglar va shrift andozalarini osongina o'zgartiring!
+                    </p>
+                    <ul class="space-y-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Reklamasiz va cheklovlarsiz PDF</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> Dizaynni real vaqtda tahrirlash</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-500"></i> LocalStorage - ma'lumotlar saqlanishi</li>
+                    </ul>
+                </div>
+                <div class="md:col-span-7 flex justify-center">
+                    <div class="w-full bg-slate-900/10 dark:bg-slate-100/5 border border-slate-300/30 dark:border-slate-850 p-6 rounded-oneui relative overflow-hidden text-left shadow-lg">
+                        <div class="flex items-center gap-4 mb-4">
+                            <div class="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white text-xl font-bold">JD</div>
+                            <div>
+                                <h4 class="font-bold text-lg">Jasur Davronov</h4>
+                                <p class="text-xs text-blue-500 dark:text-blue-400 font-medium">Katta Backend Dasturchi</p>
+                            </div>
+                        </div>
+                        <div class="space-y-2 border-t border-slate-200 dark:border-slate-800 pt-4 text-xs text-slate-600 dark:text-slate-400">
+                            <p><strong>Ta'lim:</strong> TATU, Kompyuter muhandisligi</p>
+                            <p><strong>Tajriba:</strong> EPAM Systems, 4 yil (Java & Cloud)</p>
+                            <p><strong>Ko'nikmalar:</strong> Java, Spring Boot, Docker, PostgreSQL, AWS</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <section id="features" class="mt-32 pt-12">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">Platforma Imkoniyatlari</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Dunyodagi eng qulay, xavfsiz va chiroyli rezyume yaratuvchi</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div class="glassmorphic p-8 rounded-oneui border border-slate-200/50 dark:border-slate-800/50 hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center text-lg mb-6 shadow-sm">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3">Instant Rendering</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Har bir harfingiz yozilgan zahoti rezyumening tayyor ko'rinishida namoyon bo'ladi. Hech qanday yuklash sahifalarisiz va kutishlarsiz tezkor ishlaydi.
+                    </p>
+                </div>
+                <!-- Feature 2 -->
+                <div class="glassmorphic p-8 rounded-oneui border border-slate-200/50 dark:border-slate-800/50 hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-12 h-12 bg-purple-100 dark:bg-purple-900/40 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center text-lg mb-6 shadow-sm">
+                        <i class="fa-solid fa-palette"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3">Custom Stil va Ranglar</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Mavzu ranglarini, asosiy matn shriftlarini va dizayn andozalarini o'zingizga qarab sozlang. PDF shaklida yuklab olish to'liq tayyor.
+                    </p>
+                </div>
+                <!-- Feature 3 -->
+                <div class="glassmorphic p-8 rounded-oneui border border-slate-200/50 dark:border-slate-800/50 hover:scale-[1.02] transition-all duration-300">
+                    <div class="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 rounded-2xl flex items-center justify-center text-lg mb-6 shadow-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-3">Mutlaqo Xavfsiz</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                        Biz sizning ma'lumotlaringizni serverlarimizga saqlamaymiz. Hamma ma'lumotlar faqat sizning shaxsiy brauzeringiz xotirasida (local) qoladi.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Accordion FAQ section -->
+        <section id="faq" class="mt-32">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white">Ko'p Beriladigan Savollar</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-2">Platforma va foydalanish shartlari haqida batafsil</p>
+            </div>
+            
+            <div class="max-w-3xl mx-auto space-y-4">
+                <!-- FAQ 1 -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden transition-all duration-300" onclick="toggleAccordion(this)">
+                    <div class="flex items-center justify-between p-6 cursor-pointer select-none">
+                        <h4 class="font-bold text-sm md:text-base text-slate-800 dark:text-white">Haqiqatan ham mutlaqo tekinmi? Keyinchalik to'lov talab qilinmaydimi?</h4>
+                        <i class="fa-solid fa-plus text-xs text-slate-400 transition-transform duration-300"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <p class="p-6 pt-0 text-sm text-slate-500 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800">
+                            Ha! ZenithCV barcha xususiyatlari bilan birga 100% tekin. Hech qanday yashirin to'lovlar, premium obunalar va rezyumega qo'yiladigan "suv belgilari" (watermarks) mavjud emas.
+                        </p>
+                    </div>
+                </div>
+                <!-- FAQ 2 -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden transition-all duration-300" onclick="toggleAccordion(this)">
+                    <div class="flex items-center justify-between p-6 cursor-pointer select-none">
+                        <h4 class="font-bold text-sm md:text-base text-slate-800 dark:text-white">PDF formatida yuklash qanday amalga oshiriladi?</h4>
+                        <i class="fa-solid fa-plus text-xs text-slate-400 transition-transform duration-300"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <p class="p-6 pt-0 text-sm text-slate-500 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800">
+                            Siz rezyumeni yakunlagach, "PDF Yuklash" tugmasini bosasiz. Tizimimiz HTML kodni yuqori aniqlikdagi canvas formatiga o'tkazadi va A4 formatiga moslashtirib yuklab beradi.
+                        </p>
+                    </div>
+                </div>
+                <!-- FAQ 3 -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden transition-all duration-300" onclick="toggleAccordion(this)">
+                    <div class="flex items-center justify-between p-6 cursor-pointer select-none">
+                        <h4 class="font-bold text-sm md:text-base text-slate-800 dark:text-white">Ma'lumotlarim o'chib ketmaydimi?</h4>
+                        <i class="fa-solid fa-plus text-xs text-slate-400 transition-transform duration-300"></i>
+                    </div>
+                    <div class="accordion-content">
+                        <p class="p-6 pt-0 text-sm text-slate-500 dark:text-slate-400 leading-relaxed border-t border-slate-100 dark:border-slate-800">
+                            Platformamizga kiritilgan ma'lumotlar avtomatik tarzda brauzeringizning shaxsiy LocalStorage xotirasiga yozib boriladi. Agar brauzer keshini tozalamasangiz, ma'lumotlar saqlanib qoladi.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SECTION 2: CV BUILDER -->
+    <div id="page-builder" class="hidden relative z-10 pt-32 pb-20 px-4 max-w-7xl mx-auto min-h-screen">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Editor controls on the Left -->
+            <div class="lg:col-span-5 space-y-6 max-h-[calc(100vh-180px)] overflow-y-auto pr-2 no-print">
+                <div class="glassmorphic border border-slate-200/60 dark:border-slate-800/60 rounded-oneui p-6 shadow-xl">
+                    <h2 class="text-xl font-bold flex items-center gap-2 mb-2">
+                        <i class="fa-solid fa-pen-to-square text-blue-600"></i>
+                        <span>Rezyume Tahrirlovchi</span>
+                    </h2>
+                    <p class="text-xs text-slate-500">Barcha ma'lumotlarni to'ldiring. Ular real vaqtda o'ng tomonda namoyon bo'ladi.</p>
+                </div>
+
+                <!-- Customizer / Design Styling Accordion Card -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden active-accordion" id="builder-accordion-design">
+                    <div class="flex items-center justify-between p-5 cursor-pointer select-none bg-slate-50/50 dark:bg-slate-900/40" onclick="toggleBuilderAccordion('builder-accordion-design')">
+                        <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-sliders text-indigo-500"></i> Dizayn & Stil</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                    </div>
+                    <div class="p-5 space-y-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-2">Andoza Tanlash</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setTemplate('modern')" class="py-2.5 px-3 rounded-xl border-2 border-blue-600 text-xs font-bold text-blue-600 bg-blue-50/10 dark:bg-blue-900/20 shadow-sm template-btn" id="btn-tmpl-modern">Modern</button>
+                                <button onclick="setTemplate('executive')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold template-btn" id="btn-tmpl-executive">Executive</button>
+                                <button onclick="setTemplate('creative')" class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold template-btn" id="btn-tmpl-creative">Creative</button>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-2">Mavzu Rangi</label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="setAccentColor('#1e5cf6')" class="w-8 h-8 rounded-full bg-[#1e5cf6] border-2 border-white dark:border-slate-900 active-accent-color"></button>
+                                <button onclick="setAccentColor('#10b981')" class="w-8 h-8 rounded-full bg-[#10b981] border-2 border-transparent"></button>
+                                <button onclick="setAccentColor('#8b5cf6')" class="w-8 h-8 rounded-full bg-[#8b5cf6] border-2 border-transparent"></button>
+                                <button onclick="setAccentColor('#ef4444')" class="w-8 h-8 rounded-full bg-[#ef4444] border-2 border-transparent"></button>
+                                <button onclick="setAccentColor('#f59e0b')" class="w-8 h-8 rounded-full bg-[#f59e0b] border-2 border-transparent"></button>
+                                <button onclick="setAccentColor('#0f172a')" class="w-8 h-8 rounded-full bg-[#0f172a] border-2 border-transparent dark:bg-slate-200"></button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-2">Shrift Tanlovi</label>
+                            <select onchange="setFontType(this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs font-medium focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                <option value="font-sans">Plus Jakarta Sans (Zamonaviy)</option>
+                                <option value="font-serif">Playfair Display (Premium Klassik)</option>
+                                <option value="font-mono">JetBrains Mono (Texnologik)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Info Accordion -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden active-accordion" id="builder-accordion-personal">
+                    <div class="flex items-center justify-between p-5 cursor-pointer select-none bg-slate-50/50 dark:bg-slate-900/40" onclick="toggleBuilderAccordion('builder-accordion-personal')">
+                        <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-user text-blue-500"></i> Shaxsiy Ma'lumotlar</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                    </div>
+                    <div class="p-5 space-y-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Ism va Familiya</label>
+                                <input type="text" id="input-name" oninput="updateCV()" placeholder="Masalan: Alisher Navoiy" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Mutaxassislik</label>
+                                <input type="text" id="input-title" oninput="updateCV()" placeholder="Masalan: Frontend muhandisi" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">E-pochta</label>
+                                <input type="email" id="input-email" oninput="updateCV()" placeholder="alisher@example.com" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Telefon</label>
+                                <input type="text" id="input-phone" oninput="updateCV()" placeholder="+998 90 123 45 67" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Manzil</label>
+                                <input type="text" id="input-location" oninput="updateCV()" placeholder="Toshkent, O'zbekiston" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Veb-sayt / Portfeli</label>
+                                <input type="text" id="input-website" oninput="updateCV()" placeholder="portfolio.uz" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">O'zingiz haqingizda (Qisqacha)</label>
+                            <textarea id="input-summary" oninput="updateCV()" rows="3" placeholder="Sohadagi yutuqlaringiz, maqsadlaringiz va qadriyatlaringiz haqida qisqacha ma'lumot..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Work Experience Accordion -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden" id="builder-accordion-experience">
+                    <div class="flex items-center justify-between p-5 cursor-pointer select-none bg-slate-50/50 dark:bg-slate-900/40" onclick="toggleBuilderAccordion('builder-accordion-experience')">
+                        <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-briefcase text-emerald-500"></i> Ish Tajribasi</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                    </div>
+                    <div class="p-5 space-y-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                        <div id="experience-list" class="space-y-4">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+                        <button onclick="addExperience()" class="w-full py-2.5 border border-dashed border-blue-500/50 text-blue-600 dark:text-blue-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-blue-500/5 transition-all duration-300">
+                            <i class="fa-solid fa-plus"></i> Yangi ish tajribasi qo'shish
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Education Accordion -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden" id="builder-accordion-education">
+                    <div class="flex items-center justify-between p-5 cursor-pointer select-none bg-slate-50/50 dark:bg-slate-900/40" onclick="toggleBuilderAccordion('builder-accordion-education')">
+                        <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-graduation-cap text-purple-500"></i> Ta'lim</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                    </div>
+                    <div class="p-5 space-y-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                        <div id="education-list" class="space-y-4">
+                            <!-- Injected dynamically via JS -->
+                        </div>
+                        <button onclick="addEducation()" class="w-full py-2.5 border border-dashed border-purple-500/50 text-purple-600 dark:text-purple-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-purple-500/5 transition-all duration-300">
+                            <i class="fa-solid fa-plus"></i> Yangi ta'lim muassasasi qo'shish
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Projects & Skills Accordion -->
+                <div class="glassmorphic rounded-2xl border border-slate-200/60 dark:border-slate-800/60 overflow-hidden" id="builder-accordion-skills">
+                    <div class="flex items-center justify-between p-5 cursor-pointer select-none bg-slate-50/50 dark:bg-slate-900/40" onclick="toggleBuilderAccordion('builder-accordion-skills')">
+                        <span class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-layer-group text-amber-500"></i> Loyihalar & Ko'nikmalar</span>
+                        <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+                    </div>
+                    <div class="p-5 space-y-4 border-t border-slate-200/50 dark:border-slate-800/50">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Professional Ko'nikmalar (Vergul bilan ajrating)</label>
+                            <input type="text" id="input-skills" oninput="updateCV()" placeholder="JavaScript, React, Node.js, Git, UI/UX" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Chet Tillari (Vergul bilan ajrating)</label>
+                            <input type="text" id="input-languages" oninput="updateCV()" placeholder="O'zbekcha (Ona tili), Inglizcha (IELTS 7.5)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                        </div>
+                        
+                        <div class="border-t border-slate-200/40 dark:border-slate-800/40 pt-4">
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-2">Muhim Loyihalar</label>
+                            <div id="projects-list" class="space-y-4">
+                                <!-- Injected dynamically via JS -->
+                            </div>
+                            <button onclick="addProject()" class="mt-2 w-full py-2.5 border border-dashed border-amber-500/50 text-amber-600 dark:text-amber-400 text-xs font-bold rounded-xl flex items-center justify-center gap-2 hover:bg-amber-500/5 transition-all duration-300">
+                                <i class="fa-solid fa-plus"></i> Yangi loyiha qo'shish
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- LIVE PREVIEW SHEET: Right Column -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="no-print glassmorphic border border-slate-200/60 dark:border-slate-800/60 rounded-oneui p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Jonli A4 Ko'rinishi</span>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <!-- Custom zoom layout controls for best responsive preview experience -->
+                        <button onclick="downloadPDF()" class="oneui-transition oneui-clickable px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl flex items-center gap-2 shadow-md">
+                            <i class="fa-solid fa-file-pdf"></i>
+                            <span>PDF Yuklash</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Simulation frame replicating real printable A4 margins -->
+                <div class="w-full overflow-x-auto flex justify-center pb-10">
+                    <div id="cv-paper-container" class="bg-white text-slate-950 p-[15mm] shadow-2xl rounded-2xl border border-slate-200/50 dark:border-slate-800/30 w-[210mm] min-h-[297mm] relative scale-[0.98] transition-transform duration-300 font-sans" style="aspect-ratio: 210/297;">
+                        <!-- Content of template will be loaded dynamic through render CV engine -->
+                        <div id="cv-preview-content" class="h-full w-full"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer class="no-print mt-20 border-t border-slate-200/60 dark:border-slate-800/60 py-10 text-center relative z-10">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white text-xs">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                </div>
+                <span class="font-extrabold text-sm tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600">ZenithCV</span>
+            </div>
+            <p class="text-xs text-slate-400">&copy; 2026 ZenithCV. Barcha huquqlar himoyalangan. Reklamasiz va mutlaqo bepul.</p>
+        </div>
+    </footer>
+
+    <script>
+        /* Initial professional model data for high UX quality setup */
+        let state = {
+            personal: {
+                name: "Jasur Davronov",
+                title: "Senior Full Stack dasturchi",
+                email: "jasur.dev@gmail.com",
+                phone: "+998 90 123 45 67",
+                location: "Toshkent, O'zbekiston",
+                website: "jasurdev.uz",
+                summary: "Murakkab korporativ platformalar, mikroservislar va zamonaviy web dasturlarni ishlab chiqish bo'yicha 5 yildan ortiq tajribaga ega bo'lgan ishtiyoqli muhandis. Tizim xavfsizligi va yuqori samaradorligiga alohida e'tibor qarataman."
+            },
+            experience: [
+                {
+                    company: "EPAM Systems",
+                    role: "Katta dasturchi",
+                    duration: "2023 - Hozirgacha",
+                    description: "Mikroservislar arxitekturasini loyihalash va optimallashtirish. AWS Cloud bulut texnologiyalari bilan faol ishlash."
+                },
+                {
+                    company: "Digital Generation",
+                    role: "Frontend dasturchi",
+                    duration: "2021 - 2023",
+                    description: "React va Redux yordamida foydalanuvchi interfeyslarini mukammal darajaga olib chiqish. Veb sahifalarni yuklanish tezligini 40% ga yaxshilash."
+                }
+            ],
+            education: [
+                {
+                    institution: "Toshkent Axborot Texnologiyalari Universiteti",
+                    degree: "Kompyuter muhandisligi (Bakalavr)",
+                    duration: "2018 - 2022"
+                }
+            ],
+            skills: "Java, Spring Boot, JavaScript, React, Tailwind CSS, PostgreSQL, Docker, AWS",
+            languages: "O'zbek tili (Ona tili), Ingliz tili (IELTS 7.5), Rus tili (Muloqot darajasi)",
+            projects: [
+                {
+                    name: "Zenith Cloud ERP",
+                    description: "Kichik va o'rta biznes uchun korxonani avtomatlashtirish platformasi. Spring Boot va React bazasida qurilgan."
+                }
+            ],
+            design: {
+                template: 'modern',
+                accentColor: '#1e5cf6',
+                fontFamily: 'font-sans'
+            }
+        };
+
+        // Load data on window startup
+        window.onload = function() {
+            const savedState = localStorage.getItem('zenithcv_state');
+            if (savedState) {
+                try {
+                    state = JSON.parse(savedState);
+                } catch(e) {
+                    console.error("Saqlangan ma'lumotlarni o'qishda xatolik:", e);
+                }
+            }
+            
+            // Sync Input fields in the DOM with the state
+            syncStateToInputs();
+            renderExperience();
+            renderEducation();
+            renderProjects();
+            
+            // Generate visual updates
+            updateCV();
+            
+            // Start ambient animation
+            initAmbientAnimation();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('zenithcv_state', JSON.stringify(state));
+        }
+
+        function syncStateToInputs() {
+            document.getElementById('input-name').value = state.personal.name || '';
+            document.getElementById('input-title').value = state.personal.title || '';
+            document.getElementById('input-email').value = state.personal.email || '';
+            document.getElementById('input-phone').value = state.personal.phone || '';
+            document.getElementById('input-location').value = state.personal.location || '';
+            document.getElementById('input-website').value = state.personal.website || '';
+            document.getElementById('input-summary').value = state.personal.summary || '';
+            document.getElementById('input-skills').value = state.skills || '';
+            document.getElementById('input-languages').value = state.languages || '';
+        }
+
+        /* EXPERIENCE LOGIC */
+        function renderExperience() {
+            const container = document.getElementById('experience-list');
+            container.innerHTML = '';
+            state.experience.forEach((exp, index) => {
+                const item = document.createElement('div');
+                item.className = 'p-4 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2 relative bg-slate-50/50 dark:bg-slate-900/20';
+                item.innerHTML = `
+                    <button onclick="removeExperience(${index})" class="absolute top-2 right-2 text-rose-500 hover:text-rose-700 transition-colors p-1" title="O'chirish">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${exp.company}" oninput="updateExp(${index}, 'company', this.value)" placeholder="Kompaniya nomi" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                        <input type="text" value="${exp.role}" oninput="updateExp(${index}, 'role', this.value)" placeholder="Lavozim" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${exp.duration}" oninput="updateExp(${index}, 'duration', this.value)" placeholder="Yillar (Masalan: 2020 - 2023)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <textarea oninput="updateExp(${index}, 'description', this.value)" placeholder="Vazifalar, erishilgan yutuqlar..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none resize-none" rows="2">${exp.description}</textarea>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function addExperience() {
+            state.experience.push({ company: '', role: '', duration: '', description: '' });
+            renderExperience();
+            updateCV();
+        }
+
+        function updateExp(index, field, value) {
+            state.experience[index][field] = value;
+            updateCV();
+        }
+
+        function removeExperience(index) {
+            state.experience.splice(index, 1);
+            renderExperience();
+            updateCV();
+        }
+
+        /* EDUCATION LOGIC */
+        function renderEducation() {
+            const container = document.getElementById('education-list');
+            container.innerHTML = '';
+            state.education.forEach((edu, index) => {
+                const item = document.createElement('div');
+                item.className = 'p-4 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2 relative bg-slate-50/50 dark:bg-slate-900/20';
+                item.innerHTML = `
+                    <button onclick="removeEducation(${index})" class="absolute top-2 right-2 text-rose-500 hover:text-rose-700 transition-colors p-1" title="O'chirish">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${edu.institution}" oninput="updateEdu(${index}, 'institution', this.value)" placeholder="O'quv maskani" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                        <input type="text" value="${edu.degree}" oninput="updateEdu(${index}, 'degree', this.value)" placeholder="Mutaxassislik (Masalan: Bakalavr)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <input type="text" value="${edu.duration}" oninput="updateEdu(${index}, 'duration', this.value)" placeholder="Yillar (Masalan: 2018 - 2022)" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function addEducation() {
+            state.education.push({ institution: '', degree: '', duration: '' });
+            renderEducation();
+            updateCV();
+        }
+
+        function updateEdu(index, field, value) {
+            state.education[index][field] = value;
+            updateCV();
+        }
+
+        function removeEducation(index) {
+            state.education.splice(index, 1);
+            renderEducation();
+            updateCV();
+        }
+
+        /* PROJECTS LOGIC */
+        function renderProjects() {
+            const container = document.getElementById('projects-list');
+            container.innerHTML = '';
+            state.projects.forEach((proj, index) => {
+                const item = document.createElement('div');
+                item.className = 'p-4 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2 relative bg-slate-50/50 dark:bg-slate-900/20';
+                item.innerHTML = `
+                    <button onclick="removeProject(${index})" class="absolute top-2 right-2 text-rose-500 hover:text-rose-700 transition-colors p-1" title="O'chirish">
+                        <i class="fa-solid fa-trash-can text-sm"></i>
+                    </button>
+                    <input type="text" value="${proj.name}" oninput="updateProj(${index}, 'name', this.value)" placeholder="Loyiha nomi" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none">
+                    <textarea oninput="updateProj(${index}, 'description', this.value)" placeholder="Loyiha haqida qisqacha tavsif..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 focus:outline-none resize-none" rows="2">${proj.description}</textarea>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function addProject() {
+            state.projects.push({ name: '', description: '' });
+            renderProjects();
+            updateCV();
+        }
+
+        function updateProj(index, field, value) {
+            state.projects[index][field] = value;
+            updateCV();
+        }
+
+        function removeProject(index) {
+            state.projects.splice(index, 1);
+            renderProjects();
+            updateCV();
+        }
+
+        function getExperienceHTML(experience) {
+            if (!experience || experience.length === 0) return '';
+            return experience.map(exp => {
+                const company = exp.company || 'Kompaniya nomi';
+                const role = exp.role || 'Lavozim';
+                const duration = exp.duration || 'Yillar';
+                const desc = exp.description || 'Ish vazifalaringiz';
+                return `
+                    <div>
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="text-[13px] font-bold text-slate-800">${company}</h3>
+                            <span class="text-[10px] text-slate-500 font-semibold">${duration}</span>
+                        </div>
+                        <p class="text-[11px] font-bold text-slate-500 italic mt-0.5">${role}</p>
+                        <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">${desc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getEducationHTML(education) {
+            if (!education || education.length === 0) return '';
+            return education.map(edu => {
+                const inst = edu.institution || 'Ta\'lim Maskani';
+                const deg = edu.degree || 'Bakalavr';
+                const dur = edu.duration || 'Yillar';
+                return `
+                    <div>
+                        <h3 class="text-[11px] font-bold text-slate-800">${inst}</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${deg}</p>
+                        <span class="text-[9px] text-slate-400 font-bold block mt-0.5">${dur}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getProjectsHTML(projects) {
+            if (!projects || projects.length === 0) return '';
+            return projects.map(proj => {
+                const name = proj.name || 'Loyiha Nomi';
+                const desc = proj.description || 'Loyiha tavsifi...';
+                return `
+                    <div>
+                        <h3 class="text-[13px] font-bold text-slate-800">${name}</h3>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${desc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getSkillsHTML(skills) {
+            if (!skills || skills.trim() === '') return '';
+            return skills.split(',').map(skill => {
+                const s = skill.trim();
+                if (!s) return '';
+                return `<span class="text-[10px] bg-slate-100 text-slate-800 px-2 py-0.5 rounded-md font-medium">${s}</span>`;
+            }).join('');
+        }
+
+        function getLanguagesHTML(languages, accentColor) {
+            if (!languages || languages.trim() === '') return '';
+            return languages.split(',').map(lang => {
+                const l = lang.trim();
+                if (!l) return '';
+                return `<p class="text-[11px] text-slate-600 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full" style="background-color: ${accentColor}"></span>${l}</p>`;
+            }).join('');
+        }
+
+        function renderModern(accentColor) {
+            const emailHTML = state.personal.email ? `<p><i class="fa-solid fa-envelope mr-1.5" style="color: ${accentColor}"></i>${state.personal.email}</p>` : '';
+            const phoneHTML = state.personal.phone ? `<p><i class="fa-solid fa-phone mr-1.5" style="color: ${accentColor}"></i>${state.personal.phone}</p>` : '';
+            const locationHTML = state.personal.location ? `<p><i class="fa-solid fa-location-dot mr-1.5" style="color: ${accentColor}"></i>${state.personal.location}</p>` : '';
+            const websiteHTML = state.personal.website ? `<p><i class="fa-solid fa-globe mr-1.5" style="color: ${accentColor}"></i>${state.personal.website}</p>` : '';
+
+            const summaryHTML = state.personal.summary ? `
+            <div class="my-6">
+                <h2 class="text-xs font-bold uppercase tracking-wider mb-2" style="color: ${accentColor}">Xulosa</h2>
+                <p class="text-[12px] text-slate-600 leading-relaxed font-normal">${state.personal.summary}</p>
+            </div>` : '';
+
+            const expHTML = getExperienceHTML(state.experience);
+            const projHTML = getProjectsHTML(state.projects);
+            const skillsHTML = getSkillsHTML(state.skills);
+            const eduHTML = getEducationHTML(state.education);
+            const langHTML = getLanguagesHTML(state.languages, accentColor);
+
+            return `
+                <div class="flex flex-col justify-between h-full">
+                    <div>
+                        <!-- Header Info -->
+                        <div class="border-b-4 pb-6" style="border-color: ${accentColor}">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h1 class="text-3xl font-extrabold tracking-tight" style="color: ${accentColor}">${state.personal.name || 'Sizning Ismingiz'}</h1>
+                                    <p class="text-sm font-bold text-slate-500 mt-1 uppercase tracking-widest">${state.personal.title || 'Mutaxassislik yoki Lavozim'}</p>
+                                </div>
+                                <div class="text-right text-[11px] text-slate-500 space-y-0.5">
+                                    ${emailHTML}
+                                    ${phoneHTML}
+                                    ${locationHTML}
+                                    ${websiteHTML}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Summary -->
+                        ${summaryHTML}
+
+                        <!-- Layout Grid: Experience (Left), Skills & Education (Right) -->
+                        <div class="grid grid-cols-12 gap-6 mt-6">
+                            <div class="col-span-8 space-y-6 border-r border-slate-100 pr-4">
+                                <!-- Experience Section -->
+                                <div>
+                                    <h2 class="text-xs font-bold uppercase tracking-wider mb-4 border-b pb-1 flex items-center gap-2" style="color: ${accentColor}; border-color: ${accentColor}30">
+                                        <i class="fa-solid fa-briefcase"></i> Tajriba
+                                    </h2>
+                                    <div class="space-y-4">
+                                        ${expHTML}
+                                    </div>
+                                </div>
+
+                                <!-- Projects Section -->
+                                ${projHTML ? `
+                                <div class="pt-2">
+                                    <h2 class="text-xs font-bold uppercase tracking-wider mb-4 border-b pb-1 flex items-center gap-2" style="color: ${accentColor}; border-color: ${accentColor}30">
+                                        <i class="fa-solid fa-code"></i> Loyihalar
+                                    </h2>
+                                    <div class="space-y-4">
+                                        ${projHTML}
+                                    </div>
+                                </div>` : ''}
+                            </div>
+
+                            <div class="col-span-4 space-y-6">
+                                <!-- Skills Section -->
+                                ${skillsHTML ? `
+                                <div>
+                                    <h2 class="text-xs font-bold uppercase tracking-wider mb-3 border-b pb-1 flex items-center gap-2" style="color: ${accentColor}; border-color: ${accentColor}30">
+                                        <i class="fa-solid fa-gear"></i> Ko'nikmalar
+                                    </h2>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        ${skillsHTML}
+                                    </div>
+                                </div>` : ''}
+
+                                <!-- Education Section -->
+                                <div>
+                                    <h2 class="text-xs font-bold uppercase tracking-wider mb-3 border-b pb-1 flex items-center gap-2" style="color: ${accentColor}; border-color: ${accentColor}30">
+                                        <i class="fa-solid fa-graduation-cap"></i> Ta'lim
+                                    </h2>
+                                    <div class="space-y-3">
+                                        ${eduHTML}
+                                    </div>
+                                </div>
+
+                                <!-- Languages Section -->
+                                ${langHTML ? `
+                                <div>
+                                    <h2 class="text-xs font-bold uppercase tracking-wider mb-3 border-b pb-1 flex items-center gap-2" style="color: ${accentColor}; border-color: ${accentColor}30">
+                                        <i class="fa-solid fa-language"></i> Tillar
+                                    </h2>
+                                    <div class="space-y-1">
+                                        ${langHTML}
+                                    </div>
+                                </div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExecutive(accentColor) {
+            const emailHTML = state.personal.email ? `<p><i class="fa-solid fa-envelope mr-2"></i>${state.personal.email}</p>` : '';
+            const phoneHTML = state.personal.phone ? `<p><i class="fa-solid fa-phone mr-2"></i>${state.personal.phone}</p>` : '';
+            const locationHTML = state.personal.location ? `<p><i class="fa-solid fa-location-dot mr-2"></i>${state.personal.location}</p>` : '';
+            const websiteHTML = state.personal.website ? `<p><i class="fa-solid fa-globe mr-2"></i>${state.personal.website}</p>` : '';
+
+            const skillsHTML = state.skills ? state.skills.split(',').map(skill => {
+                const s = skill.trim();
+                if (!s) return '';
+                return `<span class="text-[9px] bg-white/20 text-white px-2 py-0.5 rounded">${s}</span>`;
+            }).join('') : '';
+
+            const langHTML = state.languages ? `<p class="text-[10px] leading-relaxed opacity-90">${state.languages}</p>` : '';
+
+            const expHTML = state.experience.map(exp => {
+                const company = exp.company || 'Kompaniya nomi';
+                const role = exp.role || 'Lavozim';
+                const duration = exp.duration || 'Yillar';
+                const desc = exp.description || 'Ish vazifalaringiz';
+                return `
+                    <div>
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="text-[12px] font-bold text-slate-800">${company}</h3>
+                            <span class="text-[10px] text-slate-500 font-medium">${duration}</span>
+                        </div>
+                        <p class="text-[10px] font-semibold text-slate-400 mt-0.5">${role}</p>
+                        <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${desc}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const eduHTML = state.education.map(edu => {
+                const inst = edu.institution || 'Ta\'lim Maskani';
+                const deg = edu.degree || 'Bakalavr';
+                const dur = edu.duration || 'Yillar';
+                return `
+                    <div>
+                        <div class="flex justify-between items-baseline">
+                            <h3 class="text-[12px] font-bold text-slate-800">${inst}</h3>
+                            <span class="text-[10px] text-slate-500 font-medium">${dur}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${deg}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const projHTML = state.projects.map(proj => {
+                const name = proj.name || 'Loyiha Nomi';
+                const desc = proj.description || 'Loyiha tavsifi...';
+                return `
+                    <div>
+                        <h3 class="text-[12px] font-bold text-slate-800">${name}</h3>
+                        <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${desc}</p>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="grid grid-cols-12 gap-0 h-full border-2 border-slate-200" style="min-height: 270mm">
+                    <!-- Left Sidebar in deep layout color -->
+                    <div class="col-span-4 p-6 text-white h-full flex flex-col justify-between" style="background-color: ${accentColor}">
+                        <div class="space-y-6">
+                            <div>
+                                <h1 class="text-xl font-black tracking-wide leading-tight">${state.personal.name || 'Ismingiz'}</h1>
+                                <p class="text-[10px] tracking-wider uppercase opacity-85 mt-1 font-bold">${state.personal.title || 'Mutaxassislik'}</p>
+                            </div>
+
+                            <div class="text-[11px] space-y-2 opacity-90 border-t border-white/20 pt-4">
+                                ${emailHTML}
+                                ${phoneHTML}
+                                ${locationHTML}
+                                ${websiteHTML}
+                            </div>
+
+                            ${skillsHTML ? `
+                            <div class="border-t border-white/20 pt-4">
+                                <h2 class="text-[11px] font-bold uppercase tracking-widest mb-3">Ko'nikmalar</h2>
+                                <div class="flex flex-wrap gap-1">
+                                    ${skillsHTML}
+                                </div>
+                            </div>` : ''}
+
+                            ${langHTML ? `
+                            <div class="border-t border-white/20 pt-4">
+                                <h2 class="text-[11px] font-bold uppercase tracking-widest mb-2">Tillar</h2>
+                                ${langHTML}
+                            </div>` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Right Main area -->
+                    <div class="col-span-8 p-6 space-y-6 bg-white">
+                        ${state.personal.summary ? `
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider mb-2 border-b pb-1" style="color: ${accentColor}; border-color: ${accentColor}20">Muallif Haqida</h2>
+                            <p class="text-[11.5px] text-slate-600 leading-relaxed">${state.personal.summary}</p>
+                        </div>` : ''}
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider mb-3 border-b pb-1" style="color: ${accentColor}; border-color: ${accentColor}20">Ish Tajribasi</h2>
+                            <div class="space-y-4">
+                                ${expHTML}
+                            </div>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider mb-3 border-b pb-1" style="color: ${accentColor}; border-color: ${accentColor}20">Ta'lim</h2>
+                            <div class="space-y-3">
+                                ${eduHTML}
+                            </div>
+                        </div>
+
+                        ${projHTML.length > 0 ? `
+                        <div>
+                            <h2 class="text-xs font-bold uppercase tracking-wider mb-3 border-b pb-1" style="color: ${accentColor}; border-color: ${accentColor}20">Loyihalar</h2>
+                            <div class="space-y-3">
+                                ${projHTML}
+                            </div>
+                        </div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCreative(accentColor) {
+            const emailHTML = state.personal.email ? `<p><i class="fa-solid fa-at mr-1.5"></i>${state.personal.email}</p>` : '';
+            const phoneHTML = state.personal.phone ? `<p><i class="fa-solid fa-phone mr-1.5"></i>${state.personal.phone}</p>` : '';
+            const locationHTML = state.personal.location ? `<p><i class="fa-solid fa-compass mr-1.5"></i>${state.personal.location}</p>` : '';
+
+            const summaryHTML = state.personal.summary ? `
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4" style="border-color: ${accentColor}">
+                <p class="text-[11.5px] text-slate-600 leading-relaxed italic">${state.personal.summary}</p>
+            </div>` : '';
+
+            const expHTML = state.experience.map(exp => {
+                const company = exp.company || 'Kompaniya nomi';
+                const role = exp.role || 'Lavozim';
+                const duration = exp.duration || 'Yillar';
+                const desc = exp.description || 'Ish vazifalaringiz';
+                return `
+                    <div class="relative pl-4 border-l-2 border-slate-100">
+                        <div class="absolute w-2 h-2 rounded-full -left-[5px] top-1.5" style="background-color: ${accentColor}"></div>
+                        <h3 class="text-[12px] font-bold text-slate-800">${company}</h3>
+                        <p class="text-[10px] text-slate-500 font-bold mt-0.5">${role} | ${duration}</p>
+                        <p class="text-[11px] text-slate-500 mt-1.5 leading-relaxed">${desc}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const projHTML = state.projects.map(proj => {
+                const name = proj.name || 'Loyiha Nomi';
+                const desc = proj.description || 'Loyiha tavsifi...';
+                return `
+                    <div class="p-3 bg-slate-50/50 rounded-xl border border-slate-100">
+                        <h3 class="text-[12px] font-bold text-slate-800">${name}</h3>
+                        <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${desc}</p>
+                    </div>
+                `;
+            }).join('');
+
+            const skillsHTML = state.skills ? state.skills.split(',').map(skill => {
+                const s = skill.trim();
+                if (!s) return '';
+                return `<span class="text-[10px] bg-slate-100 hover:bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg font-medium transition-colors">${s}</span>`;
+            }).join('') : '';
+
+            const eduHTML = state.education.map(edu => {
+                const inst = edu.institution || 'Ta\'lim Maskani';
+                const deg = edu.degree || 'Bakalavr';
+                const dur = edu.duration || 'Yillar';
+                return `
+                    <div>
+                        <h3 class="text-[12px] font-bold text-slate-800">${inst}</h3>
+                        <p class="text-[10px] text-slate-500 mt-0.5">${deg}</p>
+                        <span class="text-[9px] text-slate-400 font-semibold block mt-0.5">${dur}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const langHTML = state.languages ? `
+                <div>
+                    <h2 class="text-xs font-bold font-mono uppercase tracking-wider mb-2" style="color: ${accentColor}">
+                        <span>// Tillar</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-600 leading-relaxed">${state.languages}</p>
+                </div>` : '';
+
+            return `
+                <div class="space-y-6">
+                    <!-- Top header banner styled neomorphically -->
+                    <div class="p-6 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 text-white" style="background: linear-gradient(135deg, ${accentColor}, ${accentColor}dd)">
+                        <div>
+                            <h1 class="text-2xl font-black tracking-wide">${state.personal.name || 'Ismingiz'}</h1>
+                            <p class="text-xs tracking-wider opacity-90 font-mono mt-1">${state.personal.title || 'Mutaxassislik'}</p>
+                        </div>
+                        <div class="text-[10px] font-mono opacity-90 space-y-1">
+                            ${emailHTML}
+                            ${phoneHTML}
+                            ${locationHTML}
+                        </div>
+                    </div>
+
+                    ${summaryHTML}
+
+                    <div class="grid grid-cols-12 gap-6">
+                        <div class="col-span-7 space-y-6">
+                            <div>
+                                <h2 class="text-xs font-bold font-mono uppercase tracking-wider mb-3 flex items-center gap-2" style="color: ${accentColor}">
+                                    <span>// Tajriba</span>
+                                </h2>
+                                <div class="space-y-4">
+                                    ${expHTML}
+                                </div>
+                            </div>
+
+                            ${projHTML.length > 0 ? `
+                            <div>
+                                <h2 class="text-xs font-bold font-mono uppercase tracking-wider mb-3 flex items-center gap-2" style="color: ${accentColor}">
+                                    <span>// Loyihalar</span>
+                                </h2>
+                                <div class="space-y-3">
+                                    ${projHTML}
+                                </div>
+                            </div>` : ''}
+                        </div>
+
+                        <div class="col-span-5 space-y-6">
+                            ${skillsHTML ? `
+                            <div>
+                                <h2 class="text-xs font-bold font-mono uppercase tracking-wider mb-3 flex items-center gap-2" style="color: ${accentColor}">
+                                    <span>// Ko'nikmalar</span>
+                                </h2>
+                                <div class="flex flex-wrap gap-1">
+                                    ${skillsHTML}
+                                </div>
+                            </div>` : ''}
+
+                            <div>
+                                <h2 class="text-xs font-bold font-mono uppercase tracking-wider mb-3 flex items-center gap-2" style="color: ${accentColor}">
+                                    <span>// Ta'lim</span>
+                                </h2>
+                                <div class="space-y-3">
+                                    ${eduHTML}
+                                </div>
+                            </div>
+
+                            ${langHTML}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateCV() {
+            // Gather values directly from DOM safely
+            const inputName = document.getElementById('input-name');
+            const inputTitle = document.getElementById('input-title');
+            const inputEmail = document.getElementById('input-email');
+            const inputPhone = document.getElementById('input-phone');
+            const inputLocation = document.getElementById('input-location');
+            const inputWebsite = document.getElementById('input-website');
+            const inputSummary = document.getElementById('input-summary');
+            const inputSkills = document.getElementById('input-skills');
+            const inputLanguages = document.getElementById('input-languages');
+
+            if (inputName) state.personal.name = inputName.value;
+            if (inputTitle) state.personal.title = inputTitle.value;
+            if (inputEmail) state.personal.email = inputEmail.value;
+            if (inputPhone) state.personal.phone = inputPhone.value;
+            if (inputLocation) state.personal.location = inputLocation.value;
+            if (inputWebsite) state.personal.website = inputWebsite.value;
+            if (inputSummary) state.personal.summary = inputSummary.value;
+            if (inputSkills) state.skills = inputSkills.value;
+            if (inputLanguages) state.languages = inputLanguages.value;
+
+            // Save to browser store
+            saveToLocalStorage();
+
+            const previewContent = document.getElementById('cv-preview-content');
+            if (!previewContent) return;
+
+            const template = state.design.template;
+            const accentColor = state.design.accentColor;
+            const fontClass = state.design.fontFamily;
+
+            // Update fonts inside container
+            const paperContainer = document.getElementById('cv-paper-container');
+            if (paperContainer) {
+                paperContainer.className = `bg-white text-slate-950 p-[12mm] shadow-2xl rounded-2xl border border-slate-200/50 dark:border-slate-800/30 w-[210mm] min-h-[297mm] relative scale-[0.98] transition-transform duration-300 ${fontClass}`;
+            }
+
+            let html = '';
+
+            if (template === 'modern') {
+                html = renderModern(accentColor);
+            } else if (template === 'executive') {
+                html = renderExecutive(accentColor);
+            } else if (template === 'creative') {
+                html = renderCreative(accentColor);
+            }
+
+            previewContent.innerHTML = html;
+        }
+
+        /* DESIGN ACCENT COLOR & FONT TRIGGERS */
+        function setAccentColor(color) {
+            state.design.accentColor = color;
+            
+            // Highlight active accent color block in designer panel
+            const colorButtons = document.querySelectorAll('#builder-accordion-design button[onclick^="setAccentColor"]');
+            colorButtons.forEach(btn => {
+                btn.classList.remove('active-accent-color', 'border-white', 'dark:border-slate-900');
+                btn.classList.add('border-transparent');
+                
+                // If this button corresponds to the chosen color
+                if (btn.getAttribute('onclick').includes(color)) {
+                    btn.classList.add('active-accent-color', 'border-white', 'dark:border-slate-900');
+                    btn.classList.remove('border-transparent');
+                }
+            });
+
+            updateCV();
+        }
+
+        function setTemplate(templateName) {
+            state.design.template = templateName;
+            
+            // Update UI buttons styling state
+            const buttons = document.querySelectorAll('.template-btn');
+            buttons.forEach(btn => {
+                btn.className = 'py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs font-semibold template-btn text-slate-700 dark:text-slate-300';
+            });
+
+            const activeBtn = document.getElementById(`btn-tmpl-${templateName}`);
+            if (activeBtn) {
+                activeBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-blue-600 text-xs font-bold text-blue-600 bg-blue-50/10 dark:bg-blue-900/20 shadow-sm template-btn';
+            }
+
+            updateCV();
+        }
+
+        function setFontType(fontName) {
+            state.design.fontFamily = fontName;
+            updateCV();
+        }
+
+        /* PAGE CONTROLLER */
+        function switchPage(page) {
+            const landing = document.getElementById('page-landing');
+            const builder = document.getElementById('page-builder');
+            
+            const navLandingBtn = document.getElementById('nav-landing-btn');
+            const navBuilderBtn = document.getElementById('nav-builder-btn');
+
+            if (page === 'landing') {
+                landing.classList.remove('hidden');
+                builder.classList.add('hidden');
+                
+                navLandingBtn.className = 'px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-sm';
+                navBuilderBtn.className = 'px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 hover:bg-white dark:hover:bg-slate-700/50 hover:shadow-sm';
+            } else {
+                landing.classList.add('hidden');
+                builder.classList.remove('hidden');
+                
+                navBuilderBtn.className = 'px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-sm';
+                navLandingBtn.className = 'px-5 py-2.5 rounded-xl text-xs font-bold transition-all duration-300 hover:bg-white dark:hover:bg-slate-700/50 hover:shadow-sm';
+                
+                // Auto trigger update
+                updateCV();
+            }
+        }
+
+        /* ACCORDIONS LOGIC */
+        function toggleAccordion(element) {
+            const isActive = element.classList.contains('accordion-active');
+            const icon = element.querySelector('i');
+            
+            // Close other accordions in FAQ
+            document.querySelectorAll('#faq > div').forEach(el => {
+                el.classList.remove('accordion-active');
+                const otherIcon = el.querySelector('i');
+                if (otherIcon) {
+                    otherIcon.className = 'fa-solid fa-plus text-xs text-slate-400 transition-transform duration-300';
+                }
+            });
+
+            if (!isActive) {
+                element.classList.add('accordion-active');
+                if (icon) {
+                    icon.className = 'fa-solid fa-minus text-xs text-blue-500 transition-transform duration-300 rotate-180';
+                }
+            }
+        }
+
+        function toggleBuilderAccordion(id) {
+            const element = document.getElementById(id);
+            const content = element.querySelector('.accordion-content') || element.children[1];
+            const icon = element.querySelector('i.fa-chevron-down') || element.querySelector('i.fa-chevron-up');
+            
+            const isClosed = element.style.maxHeight === '54px' || element.classList.contains('collapsed-accordion');
+
+            if (!isClosed) {
+                // Collapse
+                element.classList.add('collapsed-accordion');
+                if (content) content.style.display = 'none';
+                if (icon) {
+                    icon.style.transform = 'rotate(-90deg)';
+                }
+            } else {
+                // Expand
+                element.classList.remove('collapsed-accordion');
+                if (content) content.style.display = 'block';
+                if (icon) {
+                    icon.style.transform = 'rotate(0deg)';
+                }
+            }
+        }
+
+        /* DARK/LIGHT THEME CONTROLLER */
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                themeIcon.className = 'fa-solid fa-moon text-lg text-slate-600';
+                localStorage.setItem('zenithcv_theme', 'light');
+            } else {
+                html.classList.add('dark');
+                themeIcon.className = 'fa-solid fa-sun text-lg text-amber-400';
+                localStorage.setItem('zenithcv_theme', 'dark');
+            }
+        }
+
+        // Restore theme preferences
+        if (localStorage.getItem('zenithcv_theme') === 'dark' || (!('zenithcv_theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            setTimeout(() => {
+                const themeIcon = document.getElementById('theme-icon');
+                if(themeIcon) themeIcon.className = 'fa-solid fa-sun text-lg text-amber-400';
+            }, 100);
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+
+        /* PHYSIC BASED MOUSE-MOVED AMBIENT ORB ANIMATION */
+        function initAmbientAnimation() {
+            const orbBlue = document.getElementById('orb-blue');
+            const orbPurple = document.getElementById('orb-purple');
+            const orbViolet = document.getElementById('orb-violet');
+            
+            let mouseX = 0, mouseY = 0;
+            let currentXBlue = -150, currentYBlue = -150;
+            let currentXPurple = 200, currentYPurple = 400;
+            
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            function animateOrbs() {
+                // Smooth Interpolation (lerp)
+                currentXBlue += (mouseX / 6 - currentXBlue) * 0.05;
+                currentYBlue += (mouseY / 6 - currentYBlue) * 0.05;
+
+                currentXPurple += ((window.innerWidth - mouseX) / 8 - currentXPurple) * 0.04;
+                currentYPurple += ((window.innerHeight - mouseY) / 8 - currentYPurple) * 0.04;
+
+                if (orbBlue) {
+                    orbBlue.style.transform = `translate(${currentXBlue}px, ${currentYBlue}px)`;
+                }
+                if (orbPurple) {
+                    orbPurple.style.transform = `translate(${currentXPurple}px, ${currentYPurple}px)`;
+                }
+                if (orbViolet) {
+                    orbViolet.style.transform = `translate(${-currentXBlue * 0.5}px, ${-currentYPurple * 0.5}px)`;
+                }
+
+                requestAnimationFrame(animateOrbs);
+            }
+            animateOrbs();
+        }
+
+        /* PDF HIGH QUALITY DOWNLOAD ENGINE */
+        function downloadPDF() {
+            const element = document.getElementById('cv-paper-container');
+            const clientName = state.personal.name ? state.personal.name.replace(/\s+/g, '_') : 'ZenithCV';
+            
+            // Premium layout settings optimized for single-page A4
+            const opt = {
+                margin:       0,
+                filename:     `${clientName}_Rezyume.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true, 
+                    letterRendering: true,
+                    dpi: 192,
+                    backgroundColor: '#ffffff'
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Temporary adjust scale during render to look razor-sharp
+            const prevScale = element.style.transform;
+            element.style.transform = 'scale(1)';
+            element.style.borderRadius = '0';
+            element.style.boxShadow = 'none';
+            element.style.border = 'none';
+
+            // Generate high fidelity PDF
+            html2pdf().from(element).set(opt).save().then(() => {
+                // Restore styling variables back to web view simulation
+                element.style.transform = prevScale;
+                element.style.borderRadius = '1rem';
+                element.style.border = '1px solid rgba(226, 232, 240, 0.5)';
+            }).catch(err => {
+                console.error("PDF yaratishda xatolik:", err);
+            });
+        }
+    </script>
+</body>
+</html>
